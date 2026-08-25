@@ -11,7 +11,7 @@ uploaded_file = st.file_uploader("Sube tu imagen (PNG o JPG)", type=["png", "jpg
 
 if uploaded_file is not None:
     input_image = Image.open(uploaded_file)
-    st.image(input_image, caption="Imagen Original", use_column_width=True)
+    st.image(input_image, caption="Imagen Original", use_container_width=True)
     
     st.subheader("Opciones de Edición DTF")
     
@@ -25,11 +25,10 @@ if uploaded_file is not None:
     enhancer_c = ImageEnhance.Contrast(img_processed)
     img_processed = enhancer_c.enhance(contraste)
     
-    st.image(img_processed, caption="Imagen Procesada", use_column_width=True)
+    st.image(img_processed, caption="Imagen Procesada", use_container_width=True)
     
     # Preparar PNG 300 DPI
     img_byte_arr = io.BytesIO()
-    # Convertir a RGB o RGBA según corresponda
     if img_processed.mode in ("RGBA", "P"):
         img_processed.save(img_byte_arr, format='PNG', dpi=(300, 300))
     else:

@@ -5,36 +5,34 @@ import io
 st.set_page_config(page_title="DTF Prep Tool", layout="centered")
 
 st.title("🖨️ DTF Image Prep Tool")
-st.write("Quita fondos claros/blancos, ajusta brillo y exporta a 300 DPI para impresión.")
+st.write("Limpia fondos sucios, ajusta brillo y exporta a 300 DPI.")
 
 uploaded_file = st.file_uploader("Sube tu imagen (PNG o JPG)", type=["png", "jpg", "jpeg"])
 
 if uploaded_file is not None:
-    # Abrir la imagen en formato RGBA (con canal de transparencia)
     input_image = Image.open(uploaded_file).convert("RGBA")
     st.image(input_image, caption="Imagen Original", use_container_width=True)
     
     st.markdown("---")
-    st.subheader("1. Opciones de Fondo y Color")
+    st.subheader("1. Limpieza de Fondo Sucio")
     
-    # Opción para convertir el fondo blanco/claro en transparente
-    quitar_blanco = st.checkbox("Quitar fondo blanco / claro automáticamente")
-    tolerancia = st.slider("Sensibilidad de eliminación (Tolerancia de blanco)", 1, 255, 200)
+    # Control deslizante para eliminar tonos claros/grises del fondo
+    umbral_limpieza = st.slider("Sensibilidad para borrar fondo (Eliminar grises/claros)", 100, 255, 200)
     
     img_work = input_image.copy()
+    datas = img_work.getdata()
+    newData = []
     
-    if quitar_blanco:
-        datas = img_work.getdata()
-        newData = []
-        for item in datas:
-            # Si los valores R, G, B superan la tolerancia, lo hacemos transparente (Alpha = 0)
-            if item[0] > tolerancia and item[1] > tolerancia and item[2] > tolerancia:
-                newData.append((255, 255, 255, 0))
-            else:
-                newData.append(item)
-        img_work.putdata(newData)
+    for item in datas:
+        # Si el píxel es muy claro o grisáceo (cercano al fondo sucio), se vuelve transparente
+        if item[0] > umbral_limpieza and item[1] > umbral_limpieza and item[2] > umbral_limpieza:
+            newData.append((255, 255, 255, 0))
+        else:
+            newData.append(item)
+            
+    img_work.putdata(newData)
     
-    # Ajustes visuales adicionales
+    # Ajustes de contraste para resaltar el diseño principal
     brillo = st.slider("Ajustar Brillo", 0.5, 1.5, 1.0)
     contraste = st.slider("Ajustar Contraste", 0.5, 1.5, 1.0)
     
@@ -44,12 +42,11 @@ if uploaded_file is not None:
     enhancer_c = ImageEnhance.Contrast(img_processed)
     img_processed = enhancer_c.enhance(contraste)
     
-    st.image(img_processed, caption="Imagen Procesada (Transparente)", use_container_width=True)
+    st.image(img_processed, caption="Imagen Procesada", use_container_width=True)
     
     st.markdown("---")
-    st.subheader("2. Exportar Archivo")
+    st.subheader("2. Exportar")
     
-    # Generar el buffer de descarga PNG con 300 DPI
     buffer = io.BytesIO()
     img_processed.save(buffer, format="PNG", dpi=(300, 300))
     byte_data = buffer.getvalue()
